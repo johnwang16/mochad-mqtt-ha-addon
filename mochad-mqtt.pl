@@ -547,17 +547,16 @@ sub send_mqtt_status {
     # Simplistic duplicate suppression
     return if ( $json_text eq $prev_text );
 
+    my $retain = $retain{$device} ? 1 : 0;
+    AE::log debug => "$device retain: $retain";
+
     if ( defined( $status->{state} ) ) {
 
         # Short form
-        send_mqtt_message( "$device/state", $status->{state}, 0 );
+        send_mqtt_message( "$device/state", $status->{state}, $retain );
     }
 
     # Long form
-    my $retain = $retain{$device} ? 1 : 0;
-
-    AE::log debug => "$device retain: $retain";
-
     $prev_text = $json_text;
 
     $status->{timestamp} = strftime( "%Y-%m-%dT%H:%M:%S", localtime )
